@@ -1,0 +1,42 @@
+---
+import { type DocsMode, navigationFor } from '../lib/navigation'
+
+interface Props {
+	mode: DocsMode
+	/** URL path of the page being rendered. */
+	current: string
+	class?: string
+}
+
+const { mode, current, class: className } = Astro.props
+---
+
+<nav class={className} aria-label="Pages">
+	<ul role="list">
+		{
+			navigationFor(mode).map((group, index) => (
+				<li class={index === 0 ? undefined : 'mt-[1.375rem]'}>
+					<h2 class="px-2.5 text-[0.8125rem]/5 font-medium text-muted">{group.title}</h2>
+					<ul role="list" class="mt-1.5">
+						{group.links.map((link) => (
+							<li>
+								<a
+									href={link.href}
+									aria-current={link.href === current ? 'page' : undefined}
+									class:list={[
+										'block rounded-md px-2.5 py-[0.3125rem] text-sm/5 transition-colors duration-200',
+										link.href === current
+											? 'bg-hover font-medium text-ink'
+											: 'text-body hover:bg-hover hover:text-ink',
+									]}
+								>
+									{link.title}
+								</a>
+							</li>
+						))}
+					</ul>
+				</li>
+			))
+		}
+	</ul>
+</nav>

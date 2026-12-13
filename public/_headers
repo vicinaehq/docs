@@ -1,0 +1,11 @@
+# Pages and images are reused for five minutes, then for an hour the browser
+# shows its copy while fetching a fresh one. This lets a click reuse the copy
+# fetched ahead of time (see `prefetch` in astro.config.mjs). After a deploy,
+# a returning visitor can briefly see a page's previous version.
+/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+# Hashed file names: a given URL never changes.
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

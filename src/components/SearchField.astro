@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro'
+
+// A button styled as a field; src/scripts/docs.ts opens the search dialog.
+---
+
+<button
+	type="button"
+	data-search-open
+	class="flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-surface pr-3 pl-2.5 text-sm text-muted transition-colors duration-200 hover:text-ink"
+>
+	<Icon name="search" class="size-4" />
+	Search
+	<kbd class="ml-auto font-sans text-2xs text-muted"><span data-modifier-key>Ctrl </span>K</kbd>
+</button>

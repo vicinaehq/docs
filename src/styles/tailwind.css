@@ -2,27 +2,26 @@
 @plugin '@tailwindcss/typography';
 @config '../../typography.ts';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic tokens: light values here, dark overrides under `.dark` below.
+   `static` keeps them in the output even when only referenced from typography.ts. */
+@theme static {
+  --color-bg: #faf8f4;
+  --color-surface: #ffffff;
+  --color-ink: #1c1917;
+  --color-body: #44403c;
+  --color-muted: #6b645c;
+  --color-line: #e6e1d8;
+  --color-hover: rgb(28 25 23 / 0.055);
+  --color-accent: #b8944e;
+  --color-accent-ink: #7a6132;
+  --color-warn: #8f4a1f;
+}
+
 @theme {
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-
-  --color-ink-950: #0b0c10;
-  --color-ink-900: #0f1014;
-  --color-ink-800: #15161b;
-  --color-ink-700: #1c1d23;
-
-  --color-sand-200: #e8d5b8;
-  --color-sand-300: #d4b88e;
-  --color-sand-400: #c9a76e;
-  --color-sand-500: #b8944e;
-  --color-sand-600: #9a7b3f;
-  --color-sand-700: #7a6132;
-
-  --color-sage-300: #8aaa9c;
-  --color-sage-400: #6a8a7c;
-  --color-sage-500: #567a6c;
-  --color-sage-600: #44635a;
-  --color-sage-700: #354d46;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
   --text-2xs: 0.75rem;
   --text-2xs--line-height: 1.25rem;
@@ -34,49 +33,51 @@
   --text-base--line-height: 1.75rem;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.75rem;
-  --text-xl: 1.25rem;
-  --text-xl--line-height: 1.75rem;
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: 2rem;
-  --text-3xl: 1.875rem;
-  --text-3xl--line-height: 2.25rem;
-  --text-4xl: 2.25rem;
-  --text-4xl--line-height: 2.5rem;
-  --text-5xl: 3rem;
-  --text-5xl--line-height: 1;
-  --text-6xl: 3.75rem;
-  --text-6xl--line-height: 1;
-  --text-7xl: 4.5rem;
-  --text-7xl--line-height: 1;
-  --text-8xl: 6rem;
-  --text-8xl--line-height: 1;
-  --text-9xl: 8rem;
-  --text-9xl--line-height: 1;
-
-  --shadow-glow: 0 0 4px rgb(0 0 0 / 0.1);
-  --shadow-warm: 0 0 28px -4px rgb(184 148 78 / 0.35);
-
-  --container-lg: 33rem;
-  --container-2xl: 40rem;
-  --container-3xl: 50rem;
-  --container-5xl: 66rem;
 }
 
 @layer base {
-  ::selection {
-    background: rgb(201 167 110 / 0.3);
+  :root {
+    color-scheme: light;
+
+    /* Code token colors, read by the highlighter's css-variables theme
+       (see src/mdx/plugins.mjs). */
+    --shiki-foreground: var(--color-ink);
+    --shiki-token-link: var(--color-ink);
+    --shiki-token-constant: #7a6132;
+    --shiki-token-string: #3d6b5c;
+    --shiki-token-comment: #78716c;
+    --shiki-token-keyword: #7a6132;
+    --shiki-token-parameter: var(--color-ink);
+    --shiki-token-function: #1c1917;
+    --shiki-token-string-expression: #3d6b5c;
+    --shiki-token-punctuation: #6b645c;
   }
 
-  :root {
-    --shiki-color-text: var(--color-stone-200);
-    --shiki-token-constant: var(--color-sand-300);
-    --shiki-token-string: var(--color-sage-300);
-    --shiki-token-comment: var(--color-stone-600);
-    --shiki-token-keyword: var(--color-sand-400);
-    --shiki-token-parameter: var(--color-stone-200);
-    --shiki-token-function: var(--color-sand-200);
-    --shiki-token-string-expression: var(--color-sage-300);
-    --shiki-token-punctuation: var(--color-stone-400);
+  .dark {
+    color-scheme: dark;
+
+    --color-bg: #0f1014;
+    --color-surface: #15161b;
+    --color-ink: #f5f5f4;
+    --color-body: #d6d3d1;
+    --color-muted: #a8a29e;
+    --color-line: rgb(255 255 255 / 0.1);
+    --color-hover: rgb(255 255 255 / 0.07);
+    --color-accent: #c9a76e;
+    --color-accent-ink: #d4b88e;
+    --color-warn: #e0a37a;
+
+    --shiki-token-constant: #d4b88e;
+    --shiki-token-string: #8aaa9c;
+    --shiki-token-comment: #8a847e;
+    --shiki-token-keyword: #c9a76e;
+    --shiki-token-function: #e8d5b8;
+    --shiki-token-string-expression: #8aaa9c;
+    --shiki-token-punctuation: #a8a29e;
+  }
+
+  ::selection {
+    background: rgb(184 148 78 / 0.3);
   }
 
   h1[id],
@@ -88,39 +89,8 @@
     scroll-margin-top: 6rem;
   }
 
-  [inert] ::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Grain overlay */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.012;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  }
-
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 5px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgb(122 97 50 / 0.3);
-    border-radius: 5px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgb(122 97 50 / 0.5);
-  }
-
-  /* Firefox scrollbar */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(122 97 50 / 0.3) transparent;
+    scrollbar-color: var(--color-line) transparent;
   }
 }

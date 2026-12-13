@@ -1,0 +1,55 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+// src/scripts/docs.ts marks the sections on screen. The mark is a color
+// change only: a heavier weight would make entries re-wrap while scrolling.
+interface Props {
+	headings: Array<MarkdownHeading>
+}
+
+interface TocSection {
+	id: string
+	title: string
+	children: Array<{ id: string; title: string }>
+}
+
+const sections: Array<TocSection> = []
+for (const heading of Astro.props.headings) {
+	if (heading.depth === 2) {
+		sections.push({ id: heading.slug, title: heading.text, children: [] })
+	} else if (heading.depth === 3) {
+		sections.at(-1)?.children.push({ id: heading.slug, title: heading.text })
+	}
+}
+
+const linkClass =
+	'block rounded-md py-1 pr-2.5 text-[0.8125rem]/5 text-muted transition-colors duration-200 hover:bg-hover hover:text-ink data-active:text-ink'
+---
+
+{
+	sections.length > 0 && (
+		<nav aria-label="Table of contents">
+			<h2 class="px-2.5 text-[0.8125rem]/5 font-medium text-muted">On this page</h2>
+			<ul role="list" class="mt-1.5">
+				{sections.map((section) => (
+					<li>
+						<a href={`#${section.id}`} data-toc-link={section.id} class:list={[linkClass, 'pl-2.5']}>
+							{section.title}
+						</a>
+						{section.children.length > 0 && (
+							<ul role="list">
+								{section.children.map((child) => (
+									<li>
+										<a href={`#${child.id}`} class:list={[linkClass, 'pl-[1.375rem]']}>
+											{child.title}
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}

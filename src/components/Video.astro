@@ -1,0 +1,21 @@
+---
+// Content between <Video> and </Video> becomes the caption.
+interface Props {
+	src: string
+}
+
+const { src } = Astro.props
+---
+
+<figure>
+	<video src={src} autoplay loop muted controls playsinline>
+		Your browser does not support the video tag.
+	</video>
+	{
+		Astro.slots.has('default') && (
+			<figcaption class="mt-3 text-center text-sm text-muted [&>p]:my-0">
+				<slot />
+			</figcaption>
+		)
+	}
+</figure>

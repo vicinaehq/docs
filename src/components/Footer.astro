@@ -1,0 +1,49 @@
+---
+import { VICINAE_DOCS_REPO_URL } from '../lib/constants'
+import { neighboursOf } from '../lib/navigation'
+
+interface Props {
+	/** URL path of the page being rendered. */
+	current: string
+	/** Path of the page's source file in the docs repository. */
+	sourcePath?: string
+}
+
+const { current, sourcePath } = Astro.props
+const { previous, next } = neighboursOf(current)
+
+const pageLinks = [
+	{ label: 'Previous', page: previous, alignment: 'items-start' },
+	{ label: 'Next', page: next, alignment: 'ml-auto items-end text-right' },
+]
+---
+
+<footer class="space-y-7 pt-4 pb-16">
+	{
+		(previous || next) && (
+			<div class="flex gap-4 border-t border-line pt-6">
+				{pageLinks.map(
+					({ label, page, alignment }) =>
+						page && (
+							<a href={page.href} class:list={['group flex flex-col gap-0.5', alignment]}>
+								<span class="text-[0.8125rem]/5 text-muted">{label}</span>
+								<span class="text-base font-medium text-ink underline decoration-transparent decoration-[1.5px] underline-offset-[3px] transition-colors duration-200 group-hover:decoration-accent">
+									{page.title}
+								</span>
+							</a>
+						),
+				)}
+			</div>
+		)
+	}
+	{
+		sourcePath && (
+			<a
+				href={`${VICINAE_DOCS_REPO_URL}/edit/main/${sourcePath}`}
+				class="text-sm text-muted underline decoration-accent decoration-[1.5px] underline-offset-[3px] transition-colors duration-200 hover:text-ink"
+			>
+				Edit this page on GitHub
+			</a>
+		)
+	}
+</footer>

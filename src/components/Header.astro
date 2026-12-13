@@ -1,0 +1,74 @@
+---
+import { VICINAE_DISCORD_URL, VICINAE_GITHUB_REPO_URL } from '../lib/constants'
+import type { DocsMode } from '../lib/navigation'
+import BrandIcon from './BrandIcon.astro'
+import DocsModeSwitch from './DocsModeSwitch.astro'
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+import Navigation from './Navigation.astro'
+import ThemeToggle from './ThemeToggle.astro'
+
+// The top bar and menu shown below `lg`, where the sidebar is hidden.
+// src/scripts/docs.ts opens and closes the menu.
+interface Props {
+	mode: DocsMode
+	current: string
+}
+
+const { mode, current } = Astro.props
+
+const iconButton =
+	'relative flex size-6 items-center justify-center rounded-md transition-colors duration-200 hover:bg-hover'
+const links = [
+	{ label: 'GitHub', href: VICINAE_GITHUB_REPO_URL, icon: 'github' },
+	{ label: 'Discord', href: VICINAE_DISCORD_URL, icon: 'discord' },
+] as const
+---
+
+<header
+	class="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-12 border-b border-line bg-bg/80 px-4 backdrop-blur-xl sm:px-6 lg:hidden"
+>
+	<div class="flex items-center gap-4">
+		<button type="button" data-mobile-nav-open aria-label="Open navigation" class={iconButton}>
+			<span class="absolute size-12 pointer-fine:hidden"></span>
+			<Icon name="menu" class="size-4 text-ink" />
+		</button>
+		<a href="/" aria-label="Vicinae documentation home" class="flex"><Logo class="size-6" /></a>
+	</div>
+	<div class="flex items-center gap-2">
+		<button type="button" data-search-open aria-label="Search" class={iconButton}>
+			<span class="absolute size-12 pointer-fine:hidden"></span>
+			<Icon name="search" class="size-5 text-muted" />
+		</button>
+		{
+			links.map((link) => (
+				<a href={link.href} aria-label={link.label} class:list={['group', iconButton]}>
+					<span class="absolute size-12 pointer-fine:hidden" />
+					<BrandIcon
+						name={link.icon}
+						class="size-5 fill-muted transition-colors duration-200 group-hover:fill-ink"
+					/>
+				</a>
+			))
+		}
+		<ThemeToggle class="-mr-1.5" />
+	</div>
+</header>
+
+<dialog
+	id="mobile-nav"
+	aria-label="Navigation"
+	class="fixed inset-y-0 left-0 m-0 h-full max-h-none w-full max-w-none overflow-y-auto border-0 bg-bg p-0 text-body shadow-lg ring-1 ring-line backdrop:bg-black/30 backdrop:backdrop-blur-sm min-[416px]:max-w-sm"
+>
+	<div class="flex h-14 items-center gap-4 border-b border-line px-4 sm:px-6">
+		<button type="button" data-mobile-nav-close aria-label="Close navigation" class={iconButton}>
+			<span class="absolute size-12 pointer-fine:hidden"></span>
+			<Icon name="close" class="size-4 text-ink" />
+		</button>
+		<a href="/" aria-label="Vicinae documentation home" class="flex"><Logo class="size-6" /></a>
+	</div>
+	<div class="px-4 pt-4 pb-4 sm:px-6 sm:pb-10">
+		<DocsModeSwitch mode={mode} class="mb-6" />
+		<Navigation mode={mode} current={current} />
+	</div>
+</dialog>
