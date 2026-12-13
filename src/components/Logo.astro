@@ -1,0 +1,16 @@
+---
+// The Vicinae mark on its own. Inline rather than an <img> so it follows the
+// text color in both themes.
+interface Props {
+	class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<svg viewBox="0 0 200 200" aria-hidden="true" class:list={['size-7 text-ink', className]}>
+	<circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" stroke-width="12"></circle>
+	<!-- A disc of radius 65 with a disc of radius 60, centred 50 to the right, cut out of it. -->
+	<path fill="currentColor" d="M131.25 43.005A65 65 0 1 0 131.25 156.995A60 60 0 0 1 131.25 43.005Z"
+	></path>
+</svg>

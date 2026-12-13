@@ -1,0 +1,37 @@
+---
+import { getCollection, render } from 'astro:content'
+
+import { components } from '../components/mdx'
+import Docs from '../layouts/Docs.astro'
+import { type DocEntry, describePage } from '../lib/pages'
+
+export async function getStaticPaths() {
+	const entries = await getCollection('docs')
+	return entries.map((entry) => ({
+		params: { slug: entry.id === 'index' ? undefined : entry.id },
+		props: { entry },
+	}))
+}
+
+interface Props {
+	entry: DocEntry
+}
+
+const page = describePage(Astro.props.entry)
+const { Content, headings } = await render(page.entry)
+---
+
+<Docs
+	href={page.href}
+	title={page.href === '/' ? undefined : page.title}
+	description={page.href === '/' ? undefined : page.description}
+	headings={headings}
+	sourcePath={page.sourcePath}
+	markdownHref={page.href === '/' ? '/index.md' : `${page.href}.md`}
+>
+	<article class="flex h-full flex-col pb-10">
+		<div class="prose max-w-none flex-auto">
+			<Content components={components} />
+		</div>
+	</article>
+</Docs>

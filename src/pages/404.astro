@@ -1,0 +1,19 @@
+---
+import Icon from '../components/Icon.astro'
+import Docs from '../layouts/Docs.astro'
+---
+
+<Docs href="/404" title="Page not found" description="There is no page at this address.">
+	<div class="flex h-full flex-col items-start justify-center py-16">
+		<p class="text-[0.8125rem]/5 text-muted">404</p>
+		<h1 class="mt-2 text-[2rem]/10 font-semibold tracking-[-0.02em] text-ink">Page not found</h1>
+		<p class="mt-3 text-lg text-muted">There is no page at this address.</p>
+		<a
+			href="/"
+			class="mt-8 inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium text-ink ring-1 ring-line transition-colors duration-200 ring-inset hover:bg-hover"
+		>
+			Back to docs
+			<Icon name="arrowRight" class="-mr-0.5 size-4" />
+		</a>
+	</div>
+</Docs>

@@ -1,0 +1,36 @@
+---
+import type { DocsMode } from '../lib/navigation'
+
+// The two halves of the docs: the user manual and the extension developer
+// docs. Each tab is a plain link to that half's first page.
+interface Props {
+	mode: DocsMode
+	class?: string
+}
+
+const { mode, class: className } = Astro.props
+
+const tabs = [
+	{ label: 'Manual', href: '/', selected: mode === 'user' },
+	{ label: 'Extensions', href: '/extensions/introduction', selected: mode === 'developer' },
+]
+---
+
+<div class:list={['flex gap-5 border-b border-line px-2.5', className]}>
+	{
+		tabs.map((tab) => (
+			<a
+				href={tab.href}
+				aria-current={tab.selected ? 'true' : undefined}
+				class:list={[
+					'-mb-px border-b-2 py-2 text-sm transition-colors duration-200',
+					tab.selected
+						? 'border-accent font-medium text-ink'
+						: 'border-transparent text-muted hover:text-ink',
+				]}
+			>
+				{tab.label}
+			</a>
+		))
+	}
+</div>

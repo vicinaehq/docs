@@ -1,0 +1,273 @@
+# Build from source
+
+This guide will teach you how to install Vicinae from source and build an optimized version of the binary.
+
+## Why build from source 
+
+Vicinae is a decently sized mostly C++ code base. As such, compiling it can be quite resource demanding and time consuming, in particular if you enable specific optimizations such as LTO.
+
+The main reward for compiling it yourself is the ability to compile Vicinae with [optimizations that are specific to your CPU model](/build#optimized-build), provided that it's recent enough. And also, it's fun 😏.
+
+If your goal is to get Vicinae up and running on your system as quickly as possible please consider [installing from a repository](/install/linux#package-repositories) if your distribution is supported or [installing from the script](/install/linux#install-script) if that is not the case.
+
+## Build requirements
+
+To build Vicinae, you need a working C++23-capable compiler. We mostly make use of `gcc` (v15+) but `clang` should also work and is the supported way to [build for macOS](/build-macos).
+
+You will also need a few dependencies, listed below.
+
+If you distribution does not appear in this list, you are on your own to figure out the exact packages to install. 
+If you still manage to build it, don't forget to contribute to this documentation by adding your list here!
+
+<CodeGroup title="Install dependencies">
+```bash {{ title: 'Arch Linux' }}
+pacman -Syu				\
+    base-devel			\
+    cmake				\
+    ninja				\
+    nodejs				\
+    npm					\
+    qt6-base			\
+    qt6-svg				\
+    qt6-declarative		\
+    qt6-shadertools		\
+    qt6-tools			\
+    cmark-gfm			\
+    layer-shell-qt		\
+    libqalculate		\
+    qtkeychain-qt6		\
+    syntax-highlighting	\
+    extra-cmake-modules	\
+    catch2				\
+    wayland-protocols
+```
+
+```bash {{ title: 'Ubuntu' }}
+apt install -y \
+    build-essential \
+    cmake \
+    ninja-build  \
+    nodejs  \
+    npm \
+    qt6-base-dev \
+    qt6-base-private-dev \
+    qt6-svg-dev \
+    qt6-declarative-dev \
+    qt6-shadertools-dev \
+    qt6-tools-dev \
+    qt6-wayland-dev \
+    libcmark-gfm-dev \
+    libcmark-gfm-extensions-dev \
+    liblayershellqtinterface-dev \
+    libqalculate-dev  \
+    qtkeychain-qt6-dev  \
+    libkf6syntaxhighlighting-dev \
+    extra-cmake-modules \
+    libssl-dev \
+    libxkbcommon-dev \
+    libudev-dev \
+    libxcb-keysyms1-dev \
+    wayland-protocols
+```
+
+```bash {{ title: 'Fedora' }}
+dnf install -y \
+    cmake \
+    g++ \
+    git \
+    ninja-build \
+    nodejs-npm \
+    extra-cmake-modules \
+    'cmake(Qt6Core)' \
+    'cmake(Qt6Network)' \
+    'cmake(Qt6Svg)' \
+    'cmake(Qt6Concurrent)' \
+    'cmake(Qt6Quick)' \
+    'cmake(Qt6Qml)' \
+    'cmake(Qt6GuiPrivate)' \
+    'cmake(Qt6QuickDialogs2)' \
+    'cmake(Qt6QuickControls2)' \
+    'cmake(Qt6ShaderTools)' \
+    'cmake(Qt6LinguistTools)' \
+    'cmake(Qt6DBus)' \
+    'cmake(Qt6WaylandClient)' \
+    'cmake(KF6SyntaxHighlighting)' \
+    'cmake(LayerShellQt)' \
+    'cmake(Qt6Keychain)' \
+    'pkgconfig(openssl)' \
+    'pkgconfig(xkbcommon)' \
+    'pkgconfig(libudev)' \
+    'pkgconfig(xcb-keysyms)' \
+    'pkgconfig(wayland-protocols)' \
+    'pkgconfig(libqalculate)' \
+    'qt6qml(org.kde.layershell)' \
+    'nodejs(engine)'
+```
+
+```bash {{ title: 'Gentoo Linux' }}
+emerge -av			\
+	qtkeychain		\
+	dev-qt/qtbase	\
+	dev-qt/qtsvg	\
+	dev-qt/qtdeclarative	\
+	dev-qt/qtshadertools	\
+	dev-qt/qttools	\
+	dev-qt/qtwayland	\
+	kde-frameworks/syntax-highlighting	\
+	kde-frameworks/extra-cmake-modules	\
+	layer-shell-qt	\
+	libqalculate	\
+	nodejs			\
+	cmake			\
+	cmark-gfm		\
+	dev-build/ninja
+```
+</CodeGroup>
+
+<Note>
+Qt 6.9 or newer is required.
+
+If your distribution does not package `cmark-gfm`, pass `-DUSE_SYSTEM_CMARK_GFM=OFF` to use the vendored copy.
+</Note>
+
+## Recommended build tools
+
+In order to make building and rebuilding Vicinae easier we recommend installing the following:
+
+- Install `ccache` (or `sccache`) to automatically cache most compilations and significantly decrease build times. It is detected and used automatically.
+- Install the `mold` linker to link the Vicinae binary significantly faster. It is not picked up automatically: pass `-DCMAKE_LINKER_TYPE=MOLD` at configure time.
+
+## Build Flags
+
+Several build flags are available to tweak what features are built into the final binary.
+The best way to know about them is to read the beginning of the top level `CMakeLists.txt`.
+
+Flags are easily identified by the use of the `option` cmake function:
+
+```cmake
+option(LTO "Enable Link Time Optimization (LTO). This will result in better performance, but greatly increased compile time." OFF)
+option(NOSTRIP "Never strip debug symbols from the binary, even in release mode. Note that symbols are never stripped for debug releases." OFF)
+option(USE_SYSTEM_CMARK_GFM "Use system cmark-gfm (github's fork of cmark) instead of the vendored copy under vendor/cmark-gfm" ${USE_SYSTEM_DEFAULT})
+option(USE_SYSTEM_KF6 "Use system KDE syntax highlighting library for markdown code block highlight support" ${USE_SYSTEM_DEFAULT})
+option(USE_SYSTEM_QT_KEYCHAIN "Use system qt-keychain instead of building it from source. Note: still depends on system libsecret." ${USE_SYSTEM_DEFAULT})
+```
+
+You can enable or disable a given option by passing a `-D<OPTION>=ON/OFF` flag to the `cmake` program during the *configuration* step. See the CMake code examples below.
+
+## About static linking
+
+Although Vicinae does not support being built in a fully static way, we provide the option to statically link against libraries that bump version often
+or are generally not easy to install through traditional means.
+
+The main goal of this is to make pre-built binaries more portable across different distributions that ship different versions of the same package.
+
+<Warning>
+If building from source you have very few reasons to statically link against libraries. This is mostly intended to help people packaging Vicinae as a standalone binary.
+</Warning>
+
+For reference, this is the CMake configure command we use to build our releases:
+
+```bash
+cmake -G Ninja .. \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_POLICY_VERSION_MINIMUM=3.5  \
+	-DLTO=ON \
+	-DUSE_SYSTEM_CMARK_GFM=OFF
+```
+
+This builds the vendored copy of `cmark-gfm` alongside the main Vicinae code base and links it statically.
+
+<Note>
+We may add static linking options for other libraries down the road.
+</Note>
+
+
+## Get the source code
+
+First, clone the repository and go to the source directory:
+
+```bash {{ title: 'Clone repo' }}
+git clone https://github.com/vicinaehq/vicinae.git && cd vicinae
+```
+
+## Release Build
+
+<Warning>
+This is a generic build that is not tuned for your CPU. If you are looking to build an optimized version for your specific system, read further.
+</Warning>
+
+To build a generic release build:
+
+<CodeGroup>
+```bash {{ title: 'Make' }}
+make release
+```
+
+```bash {{ title: 'CMake' }}
+cmake -DLTO=ON -G Ninja -B build
+cmake --build build 
+```
+</CodeGroup>
+
+`make release` enables link-time optimizations, which makes linking a lot slower. Drop `-DLTO=ON` from the CMake command for a faster build.
+
+## Optimized Release Build
+
+If you want to squeeze out the most performance you can out of Vicinae, you can enable a few optimization during configuration:
+
+<CodeGroup>
+```bash {{ title: 'Make' }}
+make host-optimized
+```
+
+```bash {{ title: 'CMake' }}
+CXXFLAGS="${CXXFLAGS} -march=native" cmake -DLTO=ON -G Ninja -B build
+cmake --build build 
+```
+</CodeGroup>
+
+- `-DLTO=ON` will enable link-time optimizations. This can greatly improve performance, but linkage will take a **lot** more time.
+- `-march=native` compiles with all optimizations supported by the executing CPU. The resulting binary will only be able to be run on systems that support the same CPU flags.
+
+Generally speaking, you will be trading compilation time and portability for more performance.
+
+<Note>
+Binary releases are always compiled with link-time optimizations.
+</Note>
+
+## Debug Build
+
+You want a debug build when you are trying to troubleshoot an issue or generally contribute to Vicinae:
+
+<CodeGroup>
+```bash {{ title: 'Make' }}
+make debug
+```
+
+```bash {{ title: 'CMake' }}
+cmake -DCMAKE_BUILD_TYPE=Debug -G Ninja -B build
+cmake --build build 
+```
+</CodeGroup>
+
+This will compile with `-g3` and QT debug logs. `make debug` also enables AddressSanitizer (`-DENABLE_SANITIZERS=ON`).
+
+## Install built binaries
+
+Once Vicinae is built, install it to standard system directories:
+
+<CodeGroup>
+```bash {{ title: 'Make' }}
+sudo make install
+```
+
+```bash {{ title: 'CMake' }}
+sudo cmake --install build --prefix "$HOME/.local" 
+```
+</CodeGroup>
+
+On Linux, snippet expansion and paste need the input server to have access to input devices. Grant it the required capability (adjust the prefix to your install location):
+
+```bash
+sudo setcap cap_dac_override=ep /usr/local/libexec/vicinae/vicinae-input-server
+```

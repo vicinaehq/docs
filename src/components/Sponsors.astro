@@ -1,0 +1,77 @@
+---
+interface Sponsor {
+	name: string
+	href: string
+	src: string
+	width: number
+	height: number
+}
+
+interface SponsorTier {
+	tier: 'gold' | 'silver'
+	/** Logo height for this tier — higher tiers get slightly larger logos. */
+	logoHeight: string
+	sponsors: Array<Sponsor>
+}
+
+const sponsorTiers: Array<SponsorTier> = [
+	{
+		tier: 'gold',
+		logoHeight: 'h-6',
+		sponsors: [
+			{
+				name: 'Depot',
+				href: 'https://depot.dev/?utm_source=vicinae&utm_medium=docs',
+				src: '/brands/depot.svg',
+				width: 514,
+				height: 112,
+			},
+		],
+	},
+	{
+		tier: 'silver',
+		logoHeight: 'h-4',
+		sponsors: [
+			{
+				name: 'CodeRabbit',
+				href: 'https://coderabbit.link/vicinaehq',
+				src: '/brands/coderabbit.svg',
+				width: 2152,
+				height: 313,
+			},
+		],
+	},
+]
+---
+
+<!-- The logo files are light-on-dark, so they are inverted on the light theme. -->
+<div>
+	<h2 class="px-2.5 text-[0.8125rem]/5 font-medium text-muted">Sponsors</h2>
+	<ul role="list" class="mt-3 space-y-3.5 px-2.5">
+		{
+			sponsorTiers.flatMap((tier) =>
+				tier.sponsors.map((sponsor) => (
+					<li>
+						<a
+							href={sponsor.href}
+							target="_blank"
+							rel="noreferrer noopener sponsored"
+							aria-label={sponsor.name}
+							class="flex"
+						>
+							<img
+								src={sponsor.src}
+								alt={sponsor.name}
+								width={sponsor.width}
+								height={sponsor.height}
+								loading="lazy"
+								decoding="async"
+								class:list={[tier.logoHeight, 'w-auto invert dark:invert-0']}
+							/>
+						</a>
+					</li>
+				)),
+			)
+		}
+	</ul>
+</div>

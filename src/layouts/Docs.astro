@@ -1,0 +1,156 @@
+---
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
+import '../styles/tailwind.css'
+
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import type { MarkdownHeading } from 'astro'
+import { ClientRouter } from 'astro:transitions'
+
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import DocsModeSwitch from '../components/DocsModeSwitch.astro'
+import Logo from '../components/Logo.astro'
+import Navigation from '../components/Navigation.astro'
+import SearchField from '../components/SearchField.astro'
+import Sponsors from '../components/Sponsors.astro'
+import TableOfContents from '../components/TableOfContents.astro'
+import ThemeToggle from '../components/ThemeToggle.astro'
+import {
+	THEME_STORAGE_KEY,
+	VICINAE_DISCORD_URL,
+	VICINAE_GITHUB_REPO_URL,
+} from '../lib/constants'
+import { groupFor, modeFor } from '../lib/navigation'
+
+interface Props {
+	/** URL path of the page, e.g. `/install/linux`. */
+	href: string
+	/** Page title; omit for the home page. */
+	title?: string
+	description?: string
+	headings?: Array<MarkdownHeading>
+	/** Path of the page's source file in the repository, for the edit link. */
+	sourcePath?: string
+	/** URL of the plain-markdown version of the page, if there is one. */
+	markdownHref?: string
+}
+
+const {
+	href,
+	title,
+	description = 'A keyboard-driven command launcher for Linux, inspired by Raycast.',
+	headings = [],
+	sourcePath,
+	markdownHref,
+} = Astro.props
+
+const mode = modeFor(href)
+const group = href === '/' ? undefined : groupFor(href)
+const documentTitle = title ? `${title} - Vicinae Docs` : 'Vicinae Documentation'
+
+// Both inline scripts below have to act before the browser paints, which is
+// why they are not part of src/scripts/docs.ts. Each runs on a full page load
+// and again, through `astro:after-swap`, when the client router replaces the
+// page in place.
+
+// The theme follows the system setting unless the reader picked one with the
+// toggle. Applied before first paint, so the page never flashes the wrong
+// theme.
+const themeScript = `(()=>{const apply=()=>{let t;try{t=localStorage.getItem('${THEME_STORAGE_KEY}')}catch(e){}document.documentElement.classList.toggle('dark',t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)};apply();document.addEventListener('astro:after-swap',apply)})()`
+
+// The sidebar scrolls on its own, so its position is carried from page to
+// page by hand: saved when a page is left, restored on the next one, and
+// adjusted if the current page's entry would be out of view.
+const sidebarScript = `(()=>{const k='vicinae-docs-sidebar-scroll',el=()=>document.getElementById('sidebar');const save=()=>{const s=el();if(s)try{sessionStorage.setItem(k,String(s.scrollTop))}catch(e){}};const restore=()=>{const s=el();if(!s)return;try{const v=sessionStorage.getItem(k);if(v!==null)s.scrollTop=Number(v)}catch(e){}const a=s.querySelector('[aria-current="page"]');if(a){const r=a.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.top+96||r.bottom>b.bottom-48)s.scrollTop+=r.top-b.top-b.height/2}};restore();if(!window.__sidebarScroll){window.__sidebarScroll=true;addEventListener('pagehide',save);document.addEventListener('astro:before-swap',save);document.addEventListener('astro:after-swap',restore)}})()`
+
+// The side columns scroll on their own; their scrollbar only shows on hover
+// so it does not read as a border beside the content.
+const quietScrollbar =
+	'[scrollbar-color:transparent_transparent] hover:[scrollbar-color:var(--color-line)_transparent]'
+
+const asideLabel = 'px-2.5 text-[0.8125rem]/5 font-medium text-muted'
+const asideLink =
+	'block rounded-md px-2.5 py-1 text-[0.8125rem]/5 text-muted transition-colors duration-200 hover:bg-hover hover:text-ink'
+---
+
+<!doctype html>
+<html lang="en" class="h-full" data-docs-mode={mode} transition:animate="none">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline set:html={themeScript} />
+		<!-- Following a link swaps the new page in without reloading the document. -->
+		<ClientRouter fallback="swap" />
+		<title>{documentTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={new URL(href, Astro.site)} />
+		{markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Vicinae Docs" />
+		<meta property="og:title" content={documentTitle} />
+		<meta property="og:description" content={description} />
+		<meta name="twitter:card" content="summary" />
+	</head>
+	<body class="flex min-h-full bg-bg font-sans text-body antialiased">
+		<div class="w-full">
+			<Header mode={mode} current={href} />
+
+			<div class="mx-auto flex max-w-[90rem]">
+				<aside
+					id="sidebar"
+					class:list={[
+						'sticky top-0 hidden h-screen w-[17rem] shrink-0 flex-col overflow-y-auto pt-7 pr-4 pb-10 pl-6 lg:flex',
+						quietScrollbar,
+					]}
+				>
+					<div class="flex items-center justify-between pr-1 pl-2.5">
+						<a href="/" aria-label="Vicinae documentation home" class="flex"><Logo /></a>
+						<ThemeToggle />
+					</div>
+					<div class="mt-5"><SearchField /></div>
+					<DocsModeSwitch mode={mode} class="mt-4" />
+					<Navigation mode={mode} current={href} class="mt-5" />
+				</aside>
+				<script is:inline set:html={sidebarScript} />
+
+				<div
+					class="flex min-w-0 flex-1 justify-between gap-14 px-4 pt-20 sm:px-6 lg:pt-11 lg:pr-10 lg:pl-14"
+				>
+					<div class="mx-auto flex min-h-screen w-full max-w-[40rem] min-w-0 flex-col lg:mx-0">
+						<main class="flex-auto">
+							<!-- A one-word eyebrow naming the section the page belongs to. The sidebar
+							     already shows the full position, so this is orientation, not navigation. -->
+							{group && <p class="mb-2.5 text-[0.8125rem]/5 text-muted">{group.title}</p>}
+							<slot />
+						</main>
+						<Footer current={href} sourcePath={sourcePath} />
+					</div>
+
+					<aside
+						class:list={[
+							'sticky top-0 hidden h-screen w-52 shrink-0 flex-col gap-9 overflow-y-auto pt-11 pb-10 xl:flex',
+							quietScrollbar,
+						]}
+					>
+						<TableOfContents headings={headings} />
+						<Sponsors />
+						<div>
+							<h2 class={asideLabel}>Community</h2>
+							<ul role="list" class="mt-1.5">
+								<li><a href={VICINAE_GITHUB_REPO_URL} class={asideLink}>GitHub</a></li>
+								<li><a href={VICINAE_DISCORD_URL} class={asideLink}>Discord</a></li>
+							</ul>
+						</div>
+					</aside>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			import '../scripts/docs.ts'
+		</script>
+	</body>
+</html>
