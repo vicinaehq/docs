@@ -1,7 +1,5 @@
 <script lang="ts">
-	// The search dialog. It is not part of the page: src/scripts/docs.ts loads
-	// and mounts it the first time the reader asks for search, then calls
-	// `open()`.
+	// Loaded and mounted by src/scripts/docs.ts when search is first used.
 
 	import { navigate } from 'astro:transitions/client'
 	import { tick } from 'svelte'
@@ -9,8 +7,7 @@
 	import { icons } from '../lib/icons.js'
 	import { loadSearch, type SearchResult } from '../lib/search-client'
 
-	// Which half of the docs the reader is in; read each time the dialog opens,
-	// since the dialog outlives the page it was opened on.
+	// Which half of the docs to search; read each time the dialog opens.
 	let developer = false
 
 	let dialog: HTMLDialogElement
@@ -20,8 +17,8 @@
 	let results = $state<Array<SearchResult>>([])
 	let active = $state(0)
 	let failed = $state(false)
-	// The query the current results answer. While it differs from what is typed
-	// (the index is still loading), nothing is shown rather than "no results".
+	// The query the results answer. "No results" is only shown once it matches
+	// what is typed, not while the index is still loading.
 	let answered = $state('')
 
 	export async function open() {
@@ -44,7 +41,7 @@
 	}
 
 	async function update() {
-		let current = query
+		const current = query
 		active = 0
 		if (current.trim() === '') {
 			results = []
@@ -52,7 +49,7 @@
 			return
 		}
 		try {
-			let search = await loadSearch()
+			const search = await loadSearch()
 			// Ignore the answer if the reader has typed more in the meantime.
 			if (current === query) {
 				results = search(current, developer)
@@ -68,26 +65,23 @@
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault()
 			if (results.length === 0) return
-			let step = event.key === 'ArrowDown' ? 1 : -1
+			const step = event.key === 'ArrowDown' ? 1 : -1
 			active = (active + step + results.length) % results.length
 		} else if (event.key === 'Enter') {
 			event.preventDefault()
-			let result = results[active]
+			const result = results[active]
 			if (result) {
 				dialog.close()
 				navigate(result.url)
 			}
 		} else if (event.key === 'Escape') {
-			// Left to itself, a search field uses the first Escape to clear its
-			// text, and the dialog only closes on the second.
+			// A search field would otherwise use the first Escape to clear itself.
 			event.preventDefault()
 			dialog.close()
 		}
 	}
 
-	// The dialog outlives the page it was opened on. If the page changes while
-	// it is open (the back button, say), close it rather than leave it over the
-	// next page.
+	// Close if the page changes underneath (the back button, say).
 	$effect(() => {
 		const close = () => dialog.close()
 		document.addEventListener('astro:before-swap', close)
@@ -96,14 +90,14 @@
 
 	// Split text around case-insensitive matches of the query, for underlining.
 	function highlight(text: string): Array<{ text: string; match: boolean }> {
-		let needle = query.trim().toLowerCase()
+		const needle = query.trim().toLowerCase()
 		if (needle === '') return [{ text, match: false }]
 
-		let parts: Array<{ text: string; match: boolean }> = []
-		let haystack = text.toLowerCase()
+		const parts: Array<{ text: string; match: boolean }> = []
+		const haystack = text.toLowerCase()
 		let from = 0
 		while (from < text.length) {
-			let at = haystack.indexOf(needle, from)
+			const at = haystack.indexOf(needle, from)
 			if (at === -1) break
 			if (at > from) parts.push({ text: text.slice(from, at), match: false })
 			parts.push({ text: text.slice(at, at + needle.length), match: true })

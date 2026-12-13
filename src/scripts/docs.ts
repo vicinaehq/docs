@@ -1,16 +1,12 @@
-// The page's small behaviours. The HTML is complete without this file; it
-// adds the theme toggle, the mobile menu, search, code copy buttons and tabs,
-// and the "on screen" marker in the table of contents.
-//
-// The script runs once per visit, not once per page: following a link swaps
-// the new page in without reloading (see <ClientRouter> in the layout).
-// Clicks are therefore handled on the document, which outlives every page.
+// Theme toggle, mobile menu, search, code copy and tabs, and the
+// table-of-contents marker. This runs once per visit, not once per page: the
+// client router swaps pages in without reloading, so events are handled on
+// the document.
 
 import { THEME_STORAGE_KEY } from '../lib/constants'
 
-// The theme follows the system setting until the reader uses the toggle.
-// Their choice is remembered only while it differs from the system setting:
-// toggling back to what the system asks for returns to following it.
+// The theme follows the system until the toggle is used. The choice is stored
+// only while it differs from the system, so toggling back follows it again.
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 
 function storedTheme(): string | null {
@@ -31,7 +27,7 @@ function toggleTheme() {
 			localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light')
 		}
 	} catch {
-		// Without storage the toggle still works for this page.
+		// The toggle still works for this page.
 	}
 }
 
@@ -53,8 +49,7 @@ function copyCode(button: HTMLElement) {
 	})
 }
 
-// Choosing a tab switches every code group on the page that has a tab with
-// the same label, so picking "Fedora" once applies to all the examples.
+// A tab switches every code group on the page that has the same label.
 function selectCodeTab(tab: HTMLElement) {
 	const label = tab.dataset.codeTab
 	const topBefore = tab.getBoundingClientRect().top
@@ -71,13 +66,11 @@ function selectCodeTab(tab: HTMLElement) {
 		}
 	}
 
-	// Groups above the clicked one may have changed height; keep the tab the
-	// reader clicked where it was.
+	// Groups above may have changed height; keep the clicked tab in place.
 	window.scrollBy(0, tab.getBoundingClientRect().top - topBefore)
 }
 
-// Search is the one part of the site built with a framework. Its code (the
-// dialog and Svelte itself) is only downloaded when search is first used.
+// Svelte and the search dialog are downloaded when search is first used.
 interface SearchDialog {
 	open: () => void
 }
@@ -90,8 +83,7 @@ async function mountSearch(): Promise<SearchDialog> {
 		import('../components/Search.svelte'),
 	])
 
-	// The dialog lives in its own element so that it can be carried over when
-	// the client router replaces the page body.
+	// Its own element, re-attached each time the router replaces the body.
 	const root = document.createElement('div')
 	document.body.append(root)
 	document.addEventListener('astro:after-swap', () => document.body.append(root))
@@ -156,7 +148,7 @@ window.addEventListener('keydown', (event) => {
 	}
 })
 
-// Table of contents: mark every h2 section that is at least partly on screen.
+// Table of contents: mark every h2 section that is on screen.
 let sections: Array<{ heading: HTMLElement; link: HTMLElement }> = []
 let markScheduled = false
 
@@ -181,9 +173,7 @@ function scheduleMarkSections() {
 window.addEventListener('scroll', scheduleMarkSections, { passive: true })
 window.addEventListener('resize', scheduleMarkSections)
 
-// Everything above is set up once and keeps working as pages are swapped in.
-// What follows depends on the page's own markup, so it runs for the first
-// page and again after each navigation.
+// Depends on the page's markup, so it runs again after each navigation.
 function setUpPage() {
 	sections = []
 	for (const link of document.querySelectorAll<HTMLElement>('[data-toc-link]')) {

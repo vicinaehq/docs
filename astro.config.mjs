@@ -9,31 +9,26 @@ import { rehypePlugins, remarkPlugins } from './src/mdx/plugins.mjs'
 export default defineConfig({
 	site: 'https://docs.vicinae.com',
 
-	// Pages keep the URLs they have always had: /install/linux, no trailing
-	// slash. The build writes install/linux.html, so the web server has to
-	// try `<path>.html` for a path without an extension.
+	// URLs have no trailing slash: /install/linux is built as install/linux.html.
 	trailingSlash: 'never',
 	build: { format: 'file' },
 
 	integrations: [mdx(), svelte()],
 
 	markdown: {
-		// The pages rely on remark/rehype plugins, so they are rendered with the
-		// unified pipeline rather than Astro's default processor.
+		// Astro's default processor does not run remark/rehype plugins.
 		processor: unified({
 			remarkPlugins,
 			rehypePlugins,
-			// Off so that prose is published as written: `--flag` stays two hyphens
-			// and quotes stay straight, as on the site until now.
+			// Keep `--flag` as two hyphens and quotes straight.
 			smartypants: false,
 		}),
 		// Code blocks are highlighted by rehypeCodeBlocks in src/mdx/plugins.mjs.
 		syntaxHighlight: false,
 	},
 
-	// Pages linked from what is on screen are fetched in the background, so a
-	// click shows the next page without waiting for the network. public/_headers
-	// lets the browser keep those copies for a while.
+	// Links on screen are fetched in the background so a click does not wait
+	// for the network; public/_headers lets the browser reuse those copies.
 	prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
 
 	vite: {

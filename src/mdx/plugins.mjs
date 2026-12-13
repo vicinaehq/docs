@@ -1,8 +1,6 @@
-// Markdown plugins for the docs pages. Everything a page needs beyond plain
-// markdown is produced here as ordinary HTML at build time: highlighted code
-// blocks with a copy button and an optional title, tabbed code groups,
-// heading anchors, and lazy-loaded images. Nothing here needs a framework at runtime; the
-// small behaviours (copy, tabs) are wired up in src/scripts/docs.ts.
+// Code blocks, tabbed code groups, heading anchors and lazy images are
+// rendered to plain HTML at build time. src/scripts/docs.ts adds the copy
+// and tab behaviour.
 
 import { slugifyWithCounter } from '@sindresorhus/slugify'
 import * as acorn from 'acorn'
@@ -15,7 +13,7 @@ import { SKIP, visit } from 'unist-util-visit'
 
 import { icons } from '../lib/icons.js'
 
-/** Drop the `false`/`undefined` entries left by `condition && node`. */
+// hastscript rejects the `false` left behind by `condition && node`.
 function present(children) {
 	return children.filter(Boolean)
 }
@@ -37,12 +35,8 @@ function icon(name, className) {
 	)
 }
 
-// ---------------------------------------------------------------------------
-// Annotations
-//
 // `{{ title: 'settings.json' }}` after a code fence's language names the
-// block. The remark half of mdx-annotations stores the object's source text
-// on the node; parseAnnotation reads it back.
+// block. mdx-annotations stores the object's source text on the node.
 
 const ANNOTATION = 'annotation'
 
@@ -63,9 +57,6 @@ function parseAnnotation(source) {
 	}
 	return values
 }
-
-// ---------------------------------------------------------------------------
-// Code blocks
 
 // Token colors are CSS variables (--shiki-token-*) defined in
 // src/styles/tailwind.css, so one highlighted block serves both themes.
@@ -89,8 +80,7 @@ async function highlight(code, language) {
 	}
 
 	const tree = await codeToHast(code, { lang: lang === 'txt' ? 'text' : lang, theme })
-	// codeToHast returns <pre><code>…</code></pre>; only the tokens are kept,
-	// the surrounding markup is ours.
+	// codeToHast returns <pre><code>…</code></pre>; only the tokens are kept.
 	return tree.children[0].children[0].children
 }
 
@@ -136,11 +126,8 @@ async function renderPanel(block) {
 					class:
 						'pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-surface to-transparent',
 				}),
-			// The button sits in a corner patch of the block's own background, so
-			// a long first line is covered where it passes under the button
-			// instead of showing through the icon. The patch reaches the top and
-			// right edges, fades out to the left, and stops at the first line so
-			// it never cuts into the second.
+			// An opaque corner patch behind the copy button, so a long first line
+			// does not show through the icon.
 			h(
 				'div',
 				{
@@ -168,11 +155,8 @@ async function renderPanel(block) {
 	)
 }
 
-/**
- * One bordered box holding one or more code blocks. With several blocks the
- * header carries a tab per block; with one, it carries the block's title, if
- * it has one.
- */
+// One box for one or more code blocks. Several blocks get a tab each; a
+// single block shows its title, if it has one.
 async function renderCodeGroup(blocks, groupTitle) {
 	const hasTabs = blocks.length > 1
 	const title = groupTitle ?? (hasTabs ? undefined : blocks[0].title)
@@ -194,8 +178,7 @@ async function renderCodeGroup(blocks, groupTitle) {
 							'flex min-h-[calc(--spacing(10)+1px)] flex-wrap items-center gap-x-4 border-b border-line px-4',
 					},
 					present([
-						// Not a heading element: a code block's title is not a section of
-						// the page and must stay out of the table of contents.
+						// Not a heading, so it stays out of the table of contents.
 						title && h('div', { class: 'mr-auto text-xs font-medium text-ink' }, title),
 						hasTabs &&
 							h(
@@ -238,10 +221,6 @@ function jsxAttribute(node, name) {
 	return typeof attribute?.value === 'string' ? attribute.value : undefined
 }
 
-/**
- * Replace every fenced code block, and every <CodeGroup> of them, with the
- * finished markup.
- */
 function rehypeCodeBlocks() {
 	return async (tree) => {
 		const replacements = []
@@ -267,20 +246,13 @@ function rehypeCodeBlocks() {
 			}
 		})
 
-		// Each replacement swaps a node in place, so the indices recorded during
-		// the walk stay valid.
+		// Replacements swap nodes in place, so the recorded indices stay valid.
 		await Promise.all(replacements.map((replace) => replace()))
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Headings
-
-/**
- * Give h2 and h3 an id and make the heading text a link to itself, with a
- * link icon that appears on hover. The ids use the same slug function the
- * site has always used, so existing links to sections keep working.
- */
+// h2 and h3 get an id and link to themselves. The ids come from the slug
+// function the site has always used, so existing section links keep working.
 function rehypeHeadingAnchors() {
 	return (tree) => {
 		const slugify = slugifyWithCounter()
@@ -315,13 +287,7 @@ function rehypeHeadingAnchors() {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Images
-
-/**
- * Load images only as they come near the viewport. Covers both markdown
- * images and <img> tags written in a page.
- */
+// Covers both markdown images and <img> tags written in a page.
 function rehypeLazyImages() {
 	const defaults = { loading: 'lazy', decoding: 'async' }
 

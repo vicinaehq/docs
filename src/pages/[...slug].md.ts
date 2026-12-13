@@ -1,5 +1,5 @@
-// Every page is also served as plain markdown at the same URL with `.md`
-// appended (`/index.md` for the home page), for tools that read docs as text.
+// Every page is also served as plain markdown at its URL plus `.md`
+// (`/index.md` for the home page).
 
 import type { APIRoute, GetStaticPaths } from 'astro'
 

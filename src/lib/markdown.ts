@@ -1,6 +1,5 @@
-// Plain-text views of a page's MDX source: its title, a short description,
-// its sections for the search index, and a markdown rendering with the MDX
-// syntax removed (served as /page.md and collected in llms-full.txt).
+// Plain-text views of a page's MDX source: title, description, search
+// sections, and the markdown served as /page.md and in llms-full.txt.
 
 import { slugifyWithCounter } from '@sindresorhus/slugify'
 import type { Nodes, Root } from 'mdast'
@@ -34,14 +33,10 @@ export function extractDescription(source: string): string | undefined {
 			continue
 		}
 		if (foundTitle && node.type === 'paragraph') {
-			// A paragraph holding only an image would describe the page by the
-			// image's alt text.
+			// An image-only paragraph would yield the image's alt text.
 			if (node.children.every((child) => child.type === 'image')) continue
 
-			return nodeText(node)
-				.replace(/\{[^}]*\}/g, '')
-				.replace(/\s+/g, ' ')
-				.trim()
+			return nodeText(node).replace(/\s+/g, ' ').trim()
 		}
 	}
 }
@@ -105,21 +100,13 @@ export async function toPlainMarkdown(source: string): Promise<string> {
 /** A searchable section: its heading, its anchor (none for the page title) and its paragraphs. */
 export type Section = [title: string, hash: string | null, content: Array<string>]
 
-function isAnnotation(node: Nodes) {
-	return node.type === 'mdxTextExpression' && node.value.startsWith('{') && node.value.endsWith('}')
-}
-
 function textOf(node: Nodes): string {
-	if (isAnnotation(node)) return ''
 	if ('children' in node) return (node.children as Array<Nodes>).map(textOf).join('')
 	return 'value' in node ? node.value : ''
 }
 
-/**
- * Split a page at its h1 and h2 headings. Anchors are computed the same way
- * the page renders them (see rehypeHeadingAnchors), so a search result links
- * to the right place.
- */
+// Split a page at its h1 and h2 headings. Anchors are computed the way
+// rehypeHeadingAnchors renders them, so results link to the right place.
 export function extractSections(source: string): Array<Section> {
 	const slugify = slugifyWithCounter()
 	const sections: Array<Section> = []

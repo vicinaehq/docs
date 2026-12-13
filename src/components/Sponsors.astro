@@ -9,11 +9,11 @@ interface Sponsor {
 
 interface SponsorTier {
 	tier: 'gold' | 'silver'
-	/** Logo height for this tier — higher tiers get slightly larger logos. */
 	logoHeight: string
 	sponsors: Array<Sponsor>
 }
 
+// The logo files are light-on-dark, so they are inverted on the light theme.
 const sponsorTiers: Array<SponsorTier> = [
 	{
 		tier: 'gold',
@@ -44,7 +44,6 @@ const sponsorTiers: Array<SponsorTier> = [
 ]
 ---
 
-<!-- The logo files are light-on-dark, so they are inverted on the light theme. -->
 <div>
 	<h2 class="px-2.5 text-[0.8125rem]/5 font-medium text-muted">Sponsors</h2>
 	<ul role="list" class="mt-3 space-y-3.5 px-2.5">

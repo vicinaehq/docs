@@ -1,5 +1,4 @@
-// The data behind the docs search, built from the page sources and served
-// as /search-index.json.
+// Served as /search-index.json.
 
 import { extractSections, type Section } from './markdown'
 import { getDocPages } from './pages'

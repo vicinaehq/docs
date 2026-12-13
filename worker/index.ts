@@ -1,8 +1,6 @@
-// `curl -fsSL https://docs.vicinae.com/install.sh | bash` has to keep
-// working, and has to hand out the current script. This is the only request
-// that runs code (see `run_worker_first` in wrangler.jsonc): it passes on the
-// install script from the main repository, so a change there is live within
-// minutes, without rebuilding the docs.
+// Serves /install.sh, the only path that runs code (see `run_worker_first`
+// in wrangler.jsonc), by passing on the script from the main repository, so
+// `curl -fsSL https://docs.vicinae.com/install.sh | bash` is always current.
 
 import { VICINAE_INSTALL_SCRIPT_URL } from '../src/lib/constants'
 

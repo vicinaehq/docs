@@ -1,6 +1,5 @@
-// Browser side of the docs search. The index is not part of any page: the
-// section data (/search-index.json) and the search library are fetched the
-// first time the search dialog is opened.
+// Browser side of search. FlexSearch and /search-index.json are fetched the
+// first time the dialog is opened.
 
 import type { SearchIndexEntry } from './search-index'
 

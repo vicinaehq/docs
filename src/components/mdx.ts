@@ -1,5 +1,5 @@
-// What MDX pages can use without importing it: these components, plus
-// <CodeGroup>, which is expanded at build time by src/mdx/plugins.mjs.
+// Available in every MDX page without an import. <CodeGroup> is not here:
+// src/mdx/plugins.mjs expands it at build time.
 
 import Note from './Note.astro'
 import Video from './Video.astro'

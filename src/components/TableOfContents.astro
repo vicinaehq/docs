@@ -1,10 +1,8 @@
 ---
 import type { MarkdownHeading } from 'astro'
 
-// h2 headings with their h3 headings nested under them. The entry for each
-// section on screen is marked by src/scripts/docs.ts. The mark is a color
-// change only: a heavier weight would make the text wider, so entries would
-// wrap and unwrap as the reader scrolls.
+// src/scripts/docs.ts marks the sections on screen. The mark is a color
+// change only: a heavier weight would make entries re-wrap while scrolling.
 interface Props {
 	headings: Array<MarkdownHeading>
 }

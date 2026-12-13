@@ -91,7 +91,6 @@ export default {
 						letterSpacing: '-0.02em',
 						marginBottom: theme('spacing.3'),
 					},
-					// Each h2 opens a section: a hairline above it separates it from the last.
 					h2: {
 						color: 'var(--tw-prose-headings)',
 						fontWeight: '600',
@@ -135,7 +134,6 @@ export default {
 						marginTop: theme('spacing.2'),
 					},
 
-					// Row lines only: no outer box, no zebra.
 					table: {
 						width: '100%',
 						tableLayout: 'auto',
@@ -168,8 +166,7 @@ export default {
 						paddingRight: '0',
 					},
 
-					// Ink text with a sand underline: the accent carries no text on its
-					// own, since sand on cream is too low-contrast to read.
+					// The accent is only an underline: as text it is too low-contrast.
 					a: {
 						color: 'var(--tw-prose-links)',
 						fontWeight: 'inherit',

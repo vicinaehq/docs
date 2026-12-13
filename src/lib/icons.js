@@ -1,6 +1,5 @@
-// Path data for the few icons the site uses, drawn on a 24×24 grid with a
-// 2px round stroke. Kept as plain data so Astro components, the Svelte search
-// dialog and the markdown plugins can all render the same icons.
+// Icon paths on a 24×24 grid, as plain data so Astro components, the Svelte
+// search dialog and the markdown plugins can all draw them.
 
 /** @type {Record<'search' | 'clipboard' | 'check' | 'link' | 'menu' | 'close' | 'arrowRight', Array<string>>} */
 export const icons = {

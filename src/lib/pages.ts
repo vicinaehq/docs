@@ -1,6 +1,3 @@
-// The docs pages as the rest of the site sees them: a URL, a title, a
-// description and where the page sits in the sidebar.
-
 import { type CollectionEntry, getCollection } from 'astro:content'
 
 import { extractDescription, extractTitle, shortenDescription } from './markdown'
@@ -55,10 +52,8 @@ export async function getDocPages(): Promise<Array<DocPage>> {
 	return entries.map(describePage)
 }
 
-/**
- * Pages in sidebar order (manual, then extension docs). This is the order
- * used by llms.txt and the sitemaps, and it leaves out unlisted pages.
- */
+// Pages in sidebar order, for llms.txt and the sitemaps. Unlisted pages are
+// left out.
 export async function getListedPages(): Promise<Array<DocPage & { section: string }>> {
 	const byHref = new Map((await getDocPages()).map((page) => [page.href, page]))
 	return allNavPages().flatMap((navPage) => {

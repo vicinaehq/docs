@@ -1,6 +1,3 @@
-// A machine-readable list of the pages: title, URL and the page's first
-// paragraph.
-
 import type { APIRoute } from 'astro'
 
 import { VICINAE_DOCS_URL } from '../lib/constants'
