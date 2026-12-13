@@ -1,0 +1,15 @@
+// Cloudflare hosting. The site is the static `dist/` folder that
+// `npm run build` writes; `worker/index.ts` only answers /install.sh.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "vicinae-docs",
+	"compatibility_date": "2026-12-13",
+	"main": "worker/index.ts",
+	"assets": {
+		"directory": "./dist",
+		// Unknown paths get dist/404.html with a 404 status.
+		"not_found_handling": "404-page",
+		// Everything is served straight from dist/ except the install script.
+		"run_worker_first": ["/install.sh"]
+	}
+}

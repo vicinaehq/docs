@@ -31,13 +31,10 @@ export default defineConfig({
 		syntaxHighlight: false,
 	},
 
-	// Start loading a page when its link is hovered, so the click feels instant.
-	prefetch: { prefetchAll: true },
-
-	redirects: {
-		'/discord': 'https://discord.com/invite/rP4ecD42p7',
-		'/docs': '/',
-	},
+	// Pages linked from what is on screen are fetched in the background, so a
+	// click shows the next page without waiting for the network. public/_headers
+	// lets the browser keep those copies for a while.
+	prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
 
 	vite: {
 		plugins: [tailwindcss()],

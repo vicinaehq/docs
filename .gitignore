@@ -5,6 +5,9 @@
 /dist/
 /.astro/
 
+# Cloudflare's local state
+/.wrangler/
+
 # misc
 .DS_Store
 *.pem

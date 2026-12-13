@@ -1,0 +1,14 @@
+# Pages and images are reused for five minutes, and for an hour after that
+# the browser still shows its copy at once while fetching a fresh one in the
+# background. That is what makes moving between pages instant: the copy
+# fetched ahead of time (see `prefetch` in astro.config.mjs) is the one shown
+# on click. The price: after a deploy, a visitor who already had a page can
+# see its previous version for a while.
+/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+# Files under /_astro/ have a content hash in their name, so a given URL never
+# changes and can be cached for good.
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

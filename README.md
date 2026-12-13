@@ -11,8 +11,8 @@ npm run dev
 
 Then open `http://localhost:4321`.
 
-`npm run build` writes the finished site to `dist/`, and `npm run preview`
-serves that folder locally.
+`npm run build` writes the finished site to `dist/`; see [Hosting](#hosting)
+for how to serve it.
 
 ## Contributing
 
@@ -25,9 +25,22 @@ sidebar.
 
 ## Hosting
 
-The build is a folder of static files. Pages are written as
-`install/linux.html` and linked as `/install/linux`, so the web server has to
-try `<path>.html` for a request without an extension.
+The site is hosted on Cloudflare as a Worker with static assets; the setup is
+in `wrangler.jsonc`.
 
-`install.sh` is copied from the main repository at build time; it is refreshed
-whenever the site is rebuilt.
+- The build is a folder of static files, `dist/`. Pages are written as
+  `install/linux.html` and served at `/install/linux`.
+- `public/_redirects` holds the redirects (`/discord`, `/docs`) and
+  `public/_headers` the cache rules.
+- `/install.sh` is the one path that runs code: `worker/index.ts` passes on
+  the install script from the main repository, so it is always current.
+
+To try the built site exactly as Cloudflare serves it:
+
+```bash
+npm run build
+npm run preview
+```
+
+Then open `http://localhost:8787`. `npm run deploy` publishes `dist/`; a push
+to `main` does the same through Cloudflare's build.
