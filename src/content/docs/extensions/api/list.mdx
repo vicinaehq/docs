@@ -135,6 +135,8 @@ export default function Command() {
 ## Controlled Search
 
 Handle search yourself by passing `onSearchTextChange`. This automatically disables built-in filtering.
+In addition, you may set the `throttle` prop so that search text change events are sent after the user has stopped typing
+for 300ms instead of instantaneously.
 
 ```tsx
 import { useState } from "react";
@@ -144,8 +146,79 @@ export default function Command() {
   const [query, setQuery] = useState("");
 
   return (
-    <List searchText={query} onSearchTextChange={setQuery}>
+    <List throttle searchText={query} onSearchTextChange={setQuery}>
       {/* manually filtered items */}
+    </List>
+  );
+}
+```
+
+## Pagination
+
+To display paginated data, use the `pagination` prop. `onLoadMore` is called automatically
+when the user scrolls near the end of the list.
+`isLoading` shows a loading indicator right below the search bar.
+
+```tsx
+import { useState, useEffect } from "react";
+import { List } from "@vicinae/api";
+
+type Data = {
+  // ...
+  items: Item[];
+  total: number;
+};
+
+type Item = {
+  // ...
+};
+
+async function fetchData(query: string, page: number): Promise<Data> {
+  // ...
+}
+
+export default function Command() {
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState<Item[]>([]);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+
+  useEffect(() => {
+    async function showSearchedItems() {
+      setLoading(true);
+
+      const data = await fetchData(query, 0);
+
+      setItems(data.items);
+      setTotal(data.total);
+      setPage(0);
+      setLoading(false);
+    }
+
+    showSearchedItems();
+  }, [query]);
+
+  const loadMore = async () => {
+    setLoading(true);
+
+    const next = page + 1;
+    const data = await fetchData(query, next);
+
+    setItems((prev) => [...prev, ...data.items]);
+    setPage(next);
+    setLoading(false);
+  };
+
+  return (
+    <List
+      throttle
+      searchText={query}
+      onSearchTextChange={setQuery}
+      isLoading={loading}
+      pagination={{ onLoadMore: loadMore, hasMore: items.length < total }}
+    >
+      {/* items.map(...) */}
     </List>
   );
 }

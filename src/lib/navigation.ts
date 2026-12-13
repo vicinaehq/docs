@@ -37,6 +37,7 @@ const userNavigation: Array<NavGroup> = [
 			{ title: 'KDE Quickstart', href: '/quickstart/kde' },
 			{ title: 'Cosmic Desktop Quickstart', href: '/quickstart/cosmic' },
 			{ title: 'Niri Quickstart', href: '/quickstart/niri' },
+			{ title: 'Mango Quickstart', href: '/quickstart/mango' },
 			{ title: 'General Quickstart', href: '/quickstart/generic' },
 		],
 	},
