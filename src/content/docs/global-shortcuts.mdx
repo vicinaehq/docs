@@ -2,15 +2,18 @@
 
 If your environment supports it, Vicinae allows you to assign global keyboard shortcuts to open the launcher window or any other command.
 
-
 | Name | Supported | Comment |
 |------|-----------|---------|
 | macOS | Yes |  |
 | Windows | Yes |  |
 | X11 | Yes |  |
-| Hyprland | [Pull request](https://github.com/hyprwm/Hyprland/pull/15010) | Through [xx-hotkey-v1](https://github.com/vicinaehq/vicinae-wayland-protocols/tree/main/experimental/xx-hotkey), our proposed Wayland protocol |
-| Niri | [Pull request](https://github.com/niri-wm/niri/pull/4145) | Through [xx-hotkey-v1](https://github.com/vicinaehq/vicinae-wayland-protocols/tree/main/experimental/xx-hotkey), our proposed Wayland protocol |
+| Hyprland | [Yes](https://wayland.app/protocols/xx-hotkey-v1) |  |
+| Niri | [Yes](https://wayland.app/protocols/xx-hotkey-v1) | |
 | Other Wayland | - | Only if [xx-hotkey-v1](https://github.com/vicinaehq/vicinae-wayland-protocols/tree/main/experimental/xx-hotkey) (or the older `vicinae_hotkey_v1`) is implemented by the compositor |
+
+<Note>
+Due to fundamental UX limitations, we do not support the global shortcut portal as a way to manage global shortcuts on Linux desktops.
+</Note>
 
 ## Set global shortcuts
 
