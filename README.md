@@ -23,6 +23,11 @@ submit a pull request.
 A new page also needs an entry in `src/lib/navigation.ts` to appear in the
 sidebar.
 
+Images go in `public/`. Add them as PNG, JPEG or GIF and run
+`npm run optimize-images` now and then: it converts them to WebP and updates
+the pages that use them (`-- --dry-run` shows what it would do). It needs
+`cwebp`, and `gif2webp` for GIFs, both from libwebp. The build does not run it.
+
 ## Hosting
 
 The site is hosted on Cloudflare as a Worker with static assets; the setup is
