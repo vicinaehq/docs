@@ -8,9 +8,8 @@ macOS support is in **beta**. If you just want to use Vicinae on your Mac, downl
 
 ## Requirements
 
-- A C++23-capable compiler. The macOS build is tested on **macOS Tahoe** with **AppleClang 21**. Older toolchains are not tested and may not work.
+- A C++23-capable compiler. The macOS build is tested on **macOS Tahoe** with **AppleClang 21**. You can get it by installing the [command-line tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools). Older toolchains are not tested and may not work.
 - [Homebrew](https://brew.sh) to install dependencies.
-
 
 ## Get the sources
 
@@ -31,29 +30,66 @@ make mac-deps
 This installs the build toolchain via Homebrew and **Qt** from the official binaries (via [aqtinstall](https://github.com/miurahr/aqtinstall)) into `~/Qt`. You can override the Qt version with the `QT_VERSION` environment variable.
 
 <Note>
-The build system automatically picks up the most recent Qt installation found under `~/Qt`. If you want to use a Qt installed somewhere else, pass `-DQT_DIR=/path/to/qt` when configuring with CMake. You can also install QT using Homebrew if you want to.
+The build system automatically picks up the most recent Qt installation found under `~/Qt`. If you want to use a Qt installed somewhere else, pass `-DQT_DIR=/path/to/qt` when configuring with CMake. You can also install Qt using Homebrew if you want to.
 </Note>
 
 ## Build
 
+For local development, run `make dev`, which configures, builds and runs Vicinae locally.
+
 <CodeGroup>
+
+```bash {{ title: 'Make' }}
+make dev
+```
+
+```bash {{ title: 'CMake' }}
+cmake --preset macos-dev
+cmake --build build
+./build/bin/vicinae server --replace --open
+```
+
+</CodeGroup>
+
+For release builds, use `make release` to turn on compiler optimizations:
+
+<CodeGroup>
+
 ```bash {{ title: 'Make' }}
 make release
 ```
 
 ```bash {{ title: 'CMake' }}
-cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -B build
+cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DLTO=ON -DLOCAL_AI=ON -B build
 cmake --build build
 ```
+
 </CodeGroup>
+
+<Note>
+Running a release build in the same folder (here: `build`) as a previous dev build keeps some dev settings, such as `VICINAE_DEV_MODE`. Therefore, you might want to use a separate folder by passing `-B build-release` to CMake and building with `cmake --build build-release`.
+</Note>
 
 The resulting binaries are placed under `build/bin`: `vicinae-server` (the launcher itself) and `vicinae` (the CLI).
 
+<Note>
+If you're working on a fork and happen to get a message like `Could not determine git tag, stamping 'v0.0.0'` during configuring, you might want to fetch the tags from upstream first. Ignoring this does not stop the build:
+
+```bash
+git fetch https://github.com/vicinaehq/vicinae.git --tags
+```
+
+</Note>
+
 ## Assemble the app bundle
 
-You can assemble an `.app` bundle and install it:
+You can assemble an `.app` bundle and install it. If you used a different build folder, pass it with `BUILD_DIR`, for example `make mac-bundle BUILD_DIR=build-release`, and adjust the path in the second command.
 
 ```bash
 make mac-bundle
-mv build/Vicinae.app /Applications
+mv build/bin/Vicinae.app /Applications
 ```
+
+<Note>
+Bundling requires a build with local AI (`LOCAL_AI=ON`), because the script checks for `vicinae-inference` before it starts. `make release` does not enable it, so use the CMake commands above if you want to create a bundle.
+</Note>
