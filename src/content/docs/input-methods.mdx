@@ -1,0 +1,67 @@
+# Input methods (IME)
+
+Vicinae works with input methods (IMEs) such as fcitx5 or ibus so you can type non-Latin text (Chinese, Japanese, Korean, ...) directly in the search bar.
+
+## How it works on Wayland
+
+On Wayland, Vicinae relies on the standard `zwp_text_input_v3` protocol to communicate with your input method. The text cursor rectangle reported through this protocol is what allows your IME candidate window to be positioned right next to the search input.
+
+This integration is provided by Qt's built-in Wayland input context. For it to be selected, the `QT_IM_MODULES` environment variable (a semicolon-separated priority list) must include `wayland` **before** any IME-specific value such as `fcitx`:
+
+```bash
+# Example: a correct setup
+QT_IM_MODULES="wayland;fcitx"
+```
+
+If `wayland` is missing from the list, Qt falls back to an IME-specific integration (for example the fcitx Qt plugin, which talks to fcitx5 over D-Bus). In that mode Vicinae never binds `zwp_text_input_v3`, and on compositors that position IME candidate windows strictly from the reported cursor rectangle (such as niri) the candidate window may appear in a wrong location or on the wrong output.
+
+<Note>
+A common symptom of this misconfiguration: typing with an IME works, but the candidate window does not follow the search input and can show up on another monitor.
+</Note>
+
+## Setting the environment variable
+
+The variable must be set for the process running `vicinae server`. Depending on how you start it:
+
+**systemd user service** — create a drop-in:
+
+```ini
+# ~/.config/systemd/user/vicinae.service.d/ime.conf
+[Service]
+Environment=QT_IM_MODULES=wayland;fcitx
+Environment=QT_IM_MODULE=wayland
+```
+
+Then reload and restart:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user restart vicinae
+```
+
+**Started by the compositor** — make sure the variable is part of the compositor environment. For example, on niri:
+
+```ini
+// ~/.config/niri/config.kdl
+environment {
+    QT_IM_MODULES "wayland;fcitx"
+}
+```
+
+**X11** — on X11, Vicinae uses the regular `QT_IM_MODULE=fcitx` (or `ibus`) integration and none of the above applies.
+
+## Verifying your setup
+
+Check the environment of the running server:
+
+```bash
+tr '\0' '\n' < /proc/$(pgrep -x vicinae-server | head -1)/environ | grep QT_IM
+```
+
+To confirm that the Wayland text input protocol is actually being used, start the server with Wayland debugging enabled and look for a `zwp_text_input_manager_v3.get_text_input` request:
+
+```bash
+WAYLAND_DEBUG=1 vicinae server --replace 2>&1 | grep zwp_text_input
+```
+
+If you see the binding, input methods will follow the search input correctly. If not, revisit the `QT_IM_MODULES` value shown in the previous step.

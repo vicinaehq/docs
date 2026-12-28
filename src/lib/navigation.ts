@@ -45,6 +45,7 @@ const userNavigation: Array<NavGroup> = [
 		title: 'Manual',
 		links: [
 			{ title: 'Configuration', href: '/config' },
+			{ title: 'Input Methods (IME)', href: '/input-methods' },
 			{ title: 'Global Shortcuts', href: '/global-shortcuts' },
 			{ title: 'Telemetry', href: '/telemetry' },
 			{ title: 'dmenu Mode', href: '/dmenu' },
