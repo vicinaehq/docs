@@ -1,6 +1,6 @@
 # CLI Tools
 
-The `vicinae` binary provides command-line tools for managing, validating, and debugging theme files.
+The `vicinae` binary provides command-line tools for generating and managing theme files.
 
 ## Available Commands
 
@@ -22,27 +22,10 @@ vicinae theme template > ~/.local/share/vicinae/themes/my-new-theme.toml
 
 On Windows, use `%LOCALAPPDATA%\vicinae\data\themes` instead.
 
-This command outputs a template to stdout, which you can redirect to a file. The template includes:
+This command (also available via the `tmpl` alias) outputs a template to stdout, which you can redirect to a file. The template includes:
 - All available metadata fields
 - The most common color tables and keys
 - Example values
-
-
-{/*## Validate and Lint Themes
-
-Check a theme file for errors and potential issues:
-
-```bash
-vicinae theme check ~/.local/share/vicinae/themes/my-theme.toml
-```
-
-The check command will:
-- Validate TOML syntax
-- Verify required metadata fields
-- Check for circular color references
-- Warn about invalid color values
-- Validate color reference paths*/}
-
 
 ## Set Active Theme
 
@@ -57,16 +40,6 @@ The `theme_id` is the theme filename without the `.toml` extension. For example,
 ```bash
 vicinae theme set catppuccin-mocha
 ```
-
-{/*## View Theme Search Paths
-
-Display the directories where Vicinae looks for theme files:
-
-```bash
-vicinae theme paths
-```
-
-This command prints the search paths in order of precedence. Themes are loaded from these directories, and the first occurrence of a theme file takes precedence, effectively shadowing any theme with the same filename in lower-priority directories.*/}
 
 ## Typical Search Paths
 
